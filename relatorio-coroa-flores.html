@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semrush Keywords Report</title>
+<style>
+    :root {
+        --primary: #2D5F8A;
+        --primary-light: #3A7AB5;
+        --bg: #F4F6F9;
+        --card: #FFFFFF;
+        --border: #E1E5EB;
+        --text: #1E293B;
+        --text-light: #64748B;
+        --green: #16A34A;
+        --green-bg: #DCFCE7;
+        --blue: #2563EB;
+        --blue-bg: #DBEAFE;
+        --yellow: #CA8A04;
+        --yellow-bg: #FEF9C3;
+        --red: #DC2626;
+        --red-bg: #FEE2E2;
+        --muted-bg: #F1F5F9;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+    }
+
+    .header {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        color: white;
+        padding: 2.5rem 2rem;
+        text-align: center;
+    }
+    .header h1 { font-size: 1.8rem; margin-bottom: 0.3rem; }
+    .header .subtitle { opacity: 0.85; font-size: 0.95rem; }
+
+    .container { max-width: 1400px; margin: 0 auto; padding: 1.5rem; }
+
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .kpi {
+        background: var(--card);
+        border-radius: 10px;
+        padding: 1.2rem 1.5rem;
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi .label { font-size: 0.8rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi .value { font-size: 1.8rem; font-weight: 700; color: var(--primary); margin-top: 0.2rem; }
+
+    .card {
+        background: var(--card);
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+    }
+    .card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--muted-bg);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+    }
+    th {
+        background: var(--primary);
+        color: white;
+        padding: 0.65rem 0.8rem;
+        text-align: left;
+        font-weight: 600;
+        white-space: nowrap;
+        position: sticky;
+        top: 0;
+    }
+    td {
+        padding: 0.55rem 0.8rem;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+    tr.alt td { background: #F8FAFC; }
+    tr:hover td { background: #EFF6FF; }
+    tr { cursor: pointer; }
+
+    .right { text-align: right; }
+    .center { text-align: center; }
+    .kw-cell { font-weight: 500; white-space: normal; max-width: 300px; }
+    .url-cell {
+        max-width: 350px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 0.8rem;
+    }
+    .url-cell a { color: var(--blue); text-decoration: none; }
+    .url-cell a:hover { text-decoration: underline; }
+
+    .badge {
+        display: inline-block;
+        padding: 0.15rem 0.55rem;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 0.82rem;
+    }
+    .bg-green { background: var(--green-bg); color: var(--green); }
+    .bg-blue { background: var(--blue-bg); color: var(--blue); }
+    .bg-yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .bg-red { background: var(--red-bg); color: var(--red); }
+    .bg-muted { background: var(--muted-bg); color: var(--text-light); }
+
+    .text-green { color: var(--green); font-weight: 600; }
+    .text-red { color: var(--red); font-weight: 600; }
+    .text-muted { color: var(--text-light); }
+
+    .domain-section { margin-bottom: 2rem; }
+    .domain-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 1rem 1.5rem;
+        background: var(--muted-bg);
+        border: 1px solid var(--border);
+        border-bottom: none;
+        border-radius: 10px 10px 0 0;
+    }
+    .domain-header h2 { font-size: 1.1rem; color: var(--primary); }
+    .domain-stats { display: flex; gap: 1.5rem; font-size: 0.85rem; color: var(--text-light); }
+    .domain-section .table-wrap {
+        border: 1px solid var(--border);
+        border-radius: 0 0 10px 10px;
+        overflow: hidden;
+    }
+    .domain-section table { border-radius: 0 0 10px 10px; }
+
+    .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .nav-links a {
+        display: inline-block;
+        padding: 0.35rem 0.8rem;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 0.82rem;
+        color: var(--primary);
+        text-decoration: none;
+        transition: all 0.15s;
+    }
+    .nav-links a:hover { background: var(--primary); color: white; }
+
+    .footer {
+        text-align: center;
+        padding: 2rem;
+        color: var(--text-light);
+        font-size: 0.8rem;
+    }
+
+    @media (max-width: 768px) {
+        .header h1 { font-size: 1.3rem; }
+        .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        .domain-header { flex-direction: column; align-items: flex-start; }
+    }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Semrush Organic Keywords Report</h1>
+    <div class="subtitle">Database: BR (Brazil) &bull; Generated: 02/04/2026 11:43</div>
+</div>
+
+<div class="container">
+
+    <div class="kpi-grid">
+        <div class="kpi">
+            <div class="label">Total Domains</div>
+            <div class="value">14</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Total Keywords</div>
+            <div class="value">132</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Total Est. Traffic</div>
+            <div class="value">8.347</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Top Domain</div>
+            <div class="value" style="font-size:1rem;">www.coroasparavelorio.com.br</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Domain Summary</div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Domain</th>
+                        <th>Keywords</th>
+                        <th>Est. Traffic</th>
+                        <th>Avg Position</th>
+                        <th>Top Keyword</th>
+                        <th>Top KW Volume</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+        <tr class="alt" onclick="document.getElementById('www-coroasparavelorio-com-br').scrollIntoView({behavior:'smooth'})">
+            <td><a href="#www-coroasparavelorio-com-br">www.coroasparavelorio.com.br</a></td>
+            <td class="right">10</td>
+            <td class="right">6.977</td>
+            <td class="right">1.7</td>
+            <td>coroa de flores</td>
+            <td class="right">18.100</td>
+        </tr>
+        <tr class="" onclick="document.getElementById('floriculturaecemiterio-com-br').scrollIntoView({behavior:'smooth'})">
+            <td><a href="#floriculturaecemiterio-com-br">floriculturaecemiterio.com.br</a></td>
+            <td class="right">10</td>
+            <td class="right">932</td>
+            <td class="right">1.9</td>
+            <td>cemitério da saudade de taboão da serra</td>
+            <td class="right">880</td>
+        </tr>
+        <tr class="alt" onclick="document.getElementById('coroasdefloresbrasilia-com-br').scrollIntoView({behavior:'smooth'})">
+            <td><a href="#coroasdefloresbrasilia-com-br">coroasdefloresbrasilia.com.br</a></td>
+            <td class="right">10</td>
+            <td class="right">114</td>
+            <td class="right">30.1</td>
+            <td>coroa de flores</td>
+            <td class="right">18.100</td>
+        </tr>
+        <tr class="" onclick="document.getElementById('coroaflorescuritiba-com-br').scrollIntoView({behavior:'smooth'})">
+            <td><a href="#coroaflorescuritiba-com-br">coroaflorescuritiba.com.br</a></td>
+            <td class="right">10</td>
+            <td class="right">100</td>
+            <td class="right">20.6</td>
+            <td>coroa de flores em curitiba</td>
+            <td class="right">480</td>
+        </tr>
+        <tr class="alt" onclick="document.getElementById('coroafloresportoalegre-com-br').scrollIntoView({behavior:'smooth'})">
+            <td><a href="#coroafloresportoalegre-com-br">coroafloresportoalegre.com.br</a></td>
+            <td class="right">10</td>
+            <td class="right">55</td>
+            <td class="right">17.2</td>
+            <td>coroa de flores</td>
+            <td class="right">18.100</td>
+        </tr>
+        <tr class="" onclick="document.getElementById('coroadefloressalvador-com-br').scrollIntoView({behavior:'smooth'})">
+            <td><a href="#coroadefloressalvador-com-br">coroadefloressalvador.com.br</a></td>
+            <td class="right">10</td>
+            <td class="right">53</td>
+            <td class="right">28.0</td>
+            <td>coroas com local</td>
+            <td class="right">320</td>
+        </tr>
+        <tr class="alt" onclick="document.getElementById('lacosparasempre-com-br').scrollIntoView({behavior:'smooth'})">
+            <td><a href="#lacosparasempre-com-br">lacosparasempre.com.br</a></td>
+            <td class="right">3</td>
+            <td class="right">30</td>
+            <td class="right">8.0</td>
+            <td>lacos para sempre comercio de flores ltda</td>
+            <td class="right">110</td>
+        </tr>
+        <tr class="" onclick="document.getElementById('coroadefloressantos-com-br').scrollIntoView({behavior:'smooth'})">
+            <td><a href="#coroadefloressantos-com-br">coroadefloressantos.com.br</a></td>
+            <td class="right">10</td>
+            <td class="right">27</td>
+            <td class="right">28.8</td>
+            <td>coroa de flores santos</td>
+            <td class="right">110</td>
+        </tr>
+        <tr class="alt" onclick="document.getElementById('coroasfloresbelohorizonte-com-br').scrollIntoView({behavior:'smooth'})">
+            <td><a href="#coroasfloresbelohorizonte-com-br">coroasfloresbelohorizonte.com.br</a></td>
+            <td class="right">10</td>
+            <td class="right">21</td>
+            <td class="right">28.9</td>
+            <td>bh coroas</td>
+            <td class="right">140</td>
+        </tr>
+        <tr class="" onclick="document.getElementById('coroadefloresrecife-com-br').scrollIntoView({behavior:'smooth'})">
+            <td><a href="#coroadefloresrecife-com-br">coroadefloresrecife.com.br</a></td>
+            <td class="right">10</td>
+            <td class="right">14</td>
+            <td class="right">43.7</td>
+            <td>coroa de flores em recife</td>
+            <td class="right">170</td>
+        </tr>
+        <tr class="alt" onclick="document.getElementById('coroasdefloressaopaulo-com-br').scrollIntoView({behavior:'smooth'})">
+            <td><a href="#coroasdefloressaopaulo-com-br">coroasdefloressaopaulo.com.br</a></td>
+            <td class="right">9</td>
+            <td class="right">10</td>
+            <td class="right">31.7</td>
+            <td>coroa de flores nobres</td>
+            <td class="right">210</td>
+        </tr>
+        <tr class="" onclick="document.getElementById('coroasflorescampinas-com-br').scrollIntoView({behavior:'smooth'})">
+            <td><a href="#coroasflorescampinas-com-br">coroasflorescampinas.com.br</a></td>
+            <td class="right">10</td>
+            <td class="right">7</td>
+            <td class="right">39.0</td>
+            <td>coroa de flores em campinas</td>
+            <td class="right">140</td>
+        </tr>
+        <tr class="alt" onclick="document.getElementById('coroadefloresgoiania-com-br').scrollIntoView({behavior:'smooth'})">
+            <td><a href="#coroadefloresgoiania-com-br">coroadefloresgoiania.com.br</a></td>
+            <td class="right">10</td>
+            <td class="right">7</td>
+            <td class="right">37.5</td>
+            <td>coroa de flores goiania</td>
+            <td class="right">140</td>
+        </tr>
+        <tr class="" onclick="document.getElementById('coroasdefloresriodejaneiro-com-br').scrollIntoView({behavior:'smooth'})">
+            <td><a href="#coroasdefloresriodejaneiro-com-br">coroasdefloresriodejaneiro.com.br</a></td>
+            <td class="right">10</td>
+            <td class="right">0</td>
+            <td class="right">47.7</td>
+            <td>coroa de flores frases</td>
+            <td class="right">170</td>
+        </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <h2 style="margin: 2rem 0 1rem; font-size:1.3rem; color: var(--primary);">Keywords by Domain</h2>
+
+    <div class="nav-links">
+        <a href="#www-coroasparavelorio-com-br">www.coroasparavelorio.com.br</a><a href="#floriculturaecemiterio-com-br">floriculturaecemiterio.com.br</a><a href="#coroasdefloresbrasilia-com-br">coroasdefloresbrasilia.com.br</a><a href="#coroaflorescuritiba-com-br">coroaflorescuritiba.com.br</a><a href="#coroafloresportoalegre-com-br">coroafloresportoalegre.com.br</a><a href="#coroadefloressalvador-com-br">coroadefloressalvador.com.br</a><a href="#lacosparasempre-com-br">lacosparasempre.com.br</a><a href="#coroadefloressantos-com-br">coroadefloressantos.com.br</a><a href="#coroasfloresbelohorizonte-com-br">coroasfloresbelohorizonte.com.br</a><a href="#coroadefloresrecife-com-br">coroadefloresrecife.com.br</a><a href="#coroasdefloressaopaulo-com-br">coroasdefloressaopaulo.com.br</a><a href="#coroasflorescampinas-com-br">coroasflorescampinas.com.br</a><a href="#coroadefloresgoiania-com-br">coroadefloresgoiania.com.br</a><a href="#coroasdefloresriodejaneiro-com-br">coroasdefloresriodejaneiro.com.br</a>
+    </div>
+
+    
+        <div class="domain-section" id="www-coroasparavelorio-com-br">
+            <div class="domain-header">
+                <h2>www.coroasparavelorio.com.br</h2>
+                <div class="domain-stats">
+                    <span class="stat"><strong>10</strong> keywords</span>
+                    <span class="stat"><strong>6.977</strong> traffic</span>
+                    <span class="stat">Avg pos: <strong>1.7</strong></span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Keyword</th>
+                            <th>Position</th>
+                            <th>Change</th>
+                            <th>Volume</th>
+                            <th>Traffic</th>
+                            <th>KD%</th>
+                            <th>CPC</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+            <tr class="alt">
+                <td>1</td>
+                <td class="kw-cell">coroa de flores</td>
+                <td class="center"><span class="badge bg-green">1</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">18.100</td>
+                <td class="right">1.484</td>
+                <td class="right">47%</td>
+                <td class="right">R$ 1.40</td>
+                <td class="url-cell"><a href="https://www.coroasparavelorio.com.br/" target="_blank">https://www.coroasparavelorio.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>2</td>
+                <td class="kw-cell">sonhar com cemitério</td>
+                <td class="center"><span class="badge bg-green">2</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">14.800</td>
+                <td class="right">1.213</td>
+                <td class="right">17%</td>
+                <td class="right">R$ 0.00</td>
+                <td class="url-cell"><a href="https://www.coroasparavelorio.com.br/blog/sonhar-com-cemiterio/" target="_blank">ps://www.coroasparavelorio.com.br/blog/sonhar-com-cemiterio/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>3</td>
+                <td class="kw-cell">luto tio</td>
+                <td class="center"><span class="badge bg-blue">4</span></td>
+                <td class="center"><span class="text-green">▲ 1</span></td>
+                <td class="right">40.500</td>
+                <td class="right">972</td>
+                <td class="right">34%</td>
+                <td class="right">R$ 0.00</td>
+                <td class="url-cell"><a href="https://www.coroasparavelorio.com.br/blog/frases-luto-para-tio/" target="_blank">ps://www.coroasparavelorio.com.br/blog/frases-luto-para-tio/</a></td>
+            </tr>
+            <tr class="">
+                <td>4</td>
+                <td class="kw-cell">entrega de água perto de mim</td>
+                <td class="center"><span class="badge bg-green">1</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">2.400</td>
+                <td class="right">595</td>
+                <td class="right">21%</td>
+                <td class="right">R$ 0.19</td>
+                <td class="url-cell"><a href="https://www.coroasparavelorio.com.br/" target="_blank">https://www.coroasparavelorio.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>5</td>
+                <td class="kw-cell">coroa de flores</td>
+                <td class="center"><span class="badge bg-green">1</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">18.100</td>
+                <td class="right">585</td>
+                <td class="right">47%</td>
+                <td class="right">R$ 1.40</td>
+                <td class="url-cell"><a href="https://www.coroasparavelorio.com.br/" target="_blank">https://www.coroasparavelorio.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>6</td>
+                <td class="kw-cell">luto por um tio</td>
+                <td class="center"><span class="badge bg-green">2</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">6.600</td>
+                <td class="right">541</td>
+                <td class="right">31%</td>
+                <td class="right">R$ 0.00</td>
+                <td class="url-cell"><a href="https://www.coroasparavelorio.com.br/blog/frases-luto-para-tio/" target="_blank">ps://www.coroasparavelorio.com.br/blog/frases-luto-para-tio/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>7</td>
+                <td class="kw-cell">o que significa sonhar com cemitério</td>
+                <td class="center"><span class="badge bg-green">2</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">5.400</td>
+                <td class="right">442</td>
+                <td class="right">17%</td>
+                <td class="right">R$ 0.00</td>
+                <td class="url-cell"><a href="https://www.coroasparavelorio.com.br/blog/sonhar-com-cemiterio/" target="_blank">ps://www.coroasparavelorio.com.br/blog/sonhar-com-cemiterio/</a></td>
+            </tr>
+            <tr class="">
+                <td>8</td>
+                <td class="kw-cell">condolencias</td>
+                <td class="center"><span class="badge bg-green">1</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">6.600</td>
+                <td class="right">401</td>
+                <td class="right">21%</td>
+                <td class="right">R$ 0.16</td>
+                <td class="url-cell"><a href="https://www.coroasparavelorio.com.br/blog/frases-de-luto/" target="_blank">https://www.coroasparavelorio.com.br/blog/frases-de-luto/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>9</td>
+                <td class="kw-cell">coroas para velorio</td>
+                <td class="center"><span class="badge bg-green">1</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">480</td>
+                <td class="right">384</td>
+                <td class="right">63%</td>
+                <td class="right">R$ 1.61</td>
+                <td class="url-cell"><a href="https://www.coroasparavelorio.com.br/" target="_blank">https://www.coroasparavelorio.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>10</td>
+                <td class="kw-cell">o'que significa sonhar com cemitério</td>
+                <td class="center"><span class="badge bg-green">2</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">4.400</td>
+                <td class="right">360</td>
+                <td class="right">24%</td>
+                <td class="right">R$ 0.00</td>
+                <td class="url-cell"><a href="https://www.coroasparavelorio.com.br/blog/sonhar-com-cemiterio/" target="_blank">ps://www.coroasparavelorio.com.br/blog/sonhar-com-cemiterio/</a></td>
+            </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="domain-section" id="floriculturaecemiterio-com-br">
+            <div class="domain-header">
+                <h2>floriculturaecemiterio.com.br</h2>
+                <div class="domain-stats">
+                    <span class="stat"><strong>10</strong> keywords</span>
+                    <span class="stat"><strong>932</strong> traffic</span>
+                    <span class="stat">Avg pos: <strong>1.9</strong></span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Keyword</th>
+                            <th>Position</th>
+                            <th>Change</th>
+                            <th>Volume</th>
+                            <th>Traffic</th>
+                            <th>KD%</th>
+                            <th>CPC</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+            <tr class="alt">
+                <td>1</td>
+                <td class="kw-cell">cemitério da saudade de taboão da serra</td>
+                <td class="center"><span class="badge bg-green">1</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">880</td>
+                <td class="right">218</td>
+                <td class="right">11%</td>
+                <td class="right">R$ 0.00</td>
+                <td class="url-cell"><a href="http://www.floriculturaecemiterio.com.br/floricultura-cemiterio-da-saudade-taboao-da-serra-sp" target="_blank">.com.br/floricultura-cemiterio-da-saudade-taboao-da-serra-sp</a></td>
+            </tr>
+            <tr class="">
+                <td>2</td>
+                <td class="kw-cell">cemitério da saudade taboão da serra</td>
+                <td class="center"><span class="badge bg-green">1</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">720</td>
+                <td class="right">178</td>
+                <td class="right">9%</td>
+                <td class="right">R$ 0.32</td>
+                <td class="url-cell"><a href="http://www.floriculturaecemiterio.com.br/floricultura-cemiterio-da-saudade-taboao-da-serra-sp" target="_blank">.com.br/floricultura-cemiterio-da-saudade-taboao-da-serra-sp</a></td>
+            </tr>
+            <tr class="alt">
+                <td>3</td>
+                <td class="kw-cell">cemitério nossa senhora da glória</td>
+                <td class="center"><span class="badge bg-green">1</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">1.000</td>
+                <td class="right">132</td>
+                <td class="right">17%</td>
+                <td class="right">R$ 0.00</td>
+                <td class="url-cell"><a href="http://www.floriculturaecemiterio.com.br/floricultura-e-cemiterio-da-gloria-juiz-de-fora" target="_blank">terio.com.br/floricultura-e-cemiterio-da-gloria-juiz-de-fora</a></td>
+            </tr>
+            <tr class="">
+                <td>4</td>
+                <td class="kw-cell">rua do lírios</td>
+                <td class="center"><span class="badge bg-green">1</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">1.300</td>
+                <td class="right">85</td>
+                <td class="right">21%</td>
+                <td class="right">R$ 0.00</td>
+                <td class="url-cell"><a href="http://www.floriculturaecemiterio.com.br/floricultura-cemiterio-parque-dos-lirios-santa-barbara-do-oeste-sp" target="_blank">ultura-cemiterio-parque-dos-lirios-santa-barbara-do-oeste-sp</a></td>
+            </tr>
+            <tr class="alt">
+                <td>5</td>
+                <td class="kw-cell">cemitério municipal senhor bom jesus de nazaré</td>
+                <td class="center"><span class="badge bg-green">1</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">320</td>
+                <td class="right">79</td>
+                <td class="right">27%</td>
+                <td class="right">R$ 0.00</td>
+                <td class="url-cell"><a href="http://www.floriculturaecemiterio.com.br/floricultura-cemiterio-municipal-de-passa-vinte-palhoca-sc" target="_blank">r/floricultura-cemiterio-municipal-de-passa-vinte-palhoca-sc</a></td>
+            </tr>
+            <tr class="">
+                <td>6</td>
+                <td class="kw-cell">cemitério municipal da fazenda</td>
+                <td class="center"><span class="badge bg-green">1</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">260</td>
+                <td class="right">64</td>
+                <td class="right">22%</td>
+                <td class="right">R$ 0.00</td>
+                <td class="url-cell"><a href="http://www.floriculturaecemiterio.com.br/floricultura-cemiterio-municipal-de-itajai-sc" target="_blank">miterio.com.br/floricultura-cemiterio-municipal-de-itajai-sc</a></td>
+            </tr>
+            <tr class="alt">
+                <td>7</td>
+                <td class="kw-cell">cemitério parque memorial novo gama</td>
+                <td class="center"><span class="badge bg-green">3</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">590</td>
+                <td class="right">48</td>
+                <td class="right">11%</td>
+                <td class="right">R$ 0.00</td>
+                <td class="url-cell"><a href="http://www.floriculturaecemiterio.com.br/floricultura-cemiterio-parque-memorial-novo-gama-goiania-go" target="_blank">/floricultura-cemiterio-parque-memorial-novo-gama-goiania-go</a></td>
+            </tr>
+            <tr class="">
+                <td>8</td>
+                <td class="kw-cell">jardim da paz</td>
+                <td class="center"><span class="badge bg-blue">6</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">4.400</td>
+                <td class="right">44</td>
+                <td class="right">15%</td>
+                <td class="right">R$ 0.56</td>
+                <td class="url-cell"><a href="http://www.floriculturaecemiterio.com.br/floricultura-cemiterio-jardim-da-paz-es" target="_blank">uraecemiterio.com.br/floricultura-cemiterio-jardim-da-paz-es</a></td>
+            </tr>
+            <tr class="alt">
+                <td>9</td>
+                <td class="kw-cell">cemitério popular park monte das oliveiras</td>
+                <td class="center"><span class="badge bg-green">2</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">320</td>
+                <td class="right">42</td>
+                <td class="right">9%</td>
+                <td class="right">R$ 0.00</td>
+                <td class="url-cell"><a href="http://www.floriculturaecemiterio.com.br/floricultura-cemiterio-parque-monte-das-oliveiras-ms" target="_blank">.com.br/floricultura-cemiterio-parque-monte-das-oliveiras-ms</a></td>
+            </tr>
+            <tr class="">
+                <td>10</td>
+                <td class="kw-cell">cemiterio pauliceia</td>
+                <td class="center"><span class="badge bg-green">2</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">320</td>
+                <td class="right">42</td>
+                <td class="right">12%</td>
+                <td class="right">R$ 0.67</td>
+                <td class="url-cell"><a href="http://www.floriculturaecemiterio.com.br/floricultura-cemiterio-pauliceia-sao-bernardo-do-campo-sp" target="_blank">br/floricultura-cemiterio-pauliceia-sao-bernardo-do-campo-sp</a></td>
+            </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="domain-section" id="coroasdefloresbrasilia-com-br">
+            <div class="domain-header">
+                <h2>coroasdefloresbrasilia.com.br</h2>
+                <div class="domain-stats">
+                    <span class="stat"><strong>10</strong> keywords</span>
+                    <span class="stat"><strong>114</strong> traffic</span>
+                    <span class="stat">Avg pos: <strong>30.1</strong></span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Keyword</th>
+                            <th>Position</th>
+                            <th>Change</th>
+                            <th>Volume</th>
+                            <th>Traffic</th>
+                            <th>KD%</th>
+                            <th>CPC</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+            <tr class="alt">
+                <td>1</td>
+                <td class="kw-cell">coroa de flores</td>
+                <td class="center"><span class="badge bg-yellow">12</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">18.100</td>
+                <td class="right">72</td>
+                <td class="right">47%</td>
+                <td class="right">R$ 1.40</td>
+                <td class="url-cell"><a href="https://coroasdefloresbrasilia.com.br/" target="_blank">https://coroasdefloresbrasilia.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>2</td>
+                <td class="kw-cell">coroa de flores brasilia</td>
+                <td class="center"><span class="badge bg-green">3</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">210</td>
+                <td class="right">13</td>
+                <td class="right">21%</td>
+                <td class="right">R$ 2.16</td>
+                <td class="url-cell"><a href="https://coroasdefloresbrasilia.com.br/" target="_blank">https://coroasdefloresbrasilia.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>3</td>
+                <td class="kw-cell">coroa de flores em brasília</td>
+                <td class="center"><span class="badge bg-green">3</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">210</td>
+                <td class="right">13</td>
+                <td class="right">36%</td>
+                <td class="right">R$ 2.16</td>
+                <td class="url-cell"><a href="https://coroasdefloresbrasilia.com.br/" target="_blank">https://coroasdefloresbrasilia.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>4</td>
+                <td class="kw-cell">coroa de flores em brasilia</td>
+                <td class="center"><span class="badge bg-green">3</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">11</td>
+                <td class="right">27%</td>
+                <td class="right">R$ 2.16</td>
+                <td class="url-cell"><a href="https://coroasdefloresbrasilia.com.br/" target="_blank">https://coroasdefloresbrasilia.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>5</td>
+                <td class="kw-cell">coroa flores</td>
+                <td class="center"><span class="badge bg-yellow">17</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">1.600</td>
+                <td class="right">4</td>
+                <td class="right">28%</td>
+                <td class="right">R$ 1.40</td>
+                <td class="url-cell"><a href="https://coroasdefloresbrasilia.com.br/" target="_blank">https://coroasdefloresbrasilia.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>6</td>
+                <td class="kw-cell">coroa de flor</td>
+                <td class="center"><span class="badge bg-red">25</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">1.600</td>
+                <td class="right">1</td>
+                <td class="right">35%</td>
+                <td class="right">R$ 1.40</td>
+                <td class="url-cell"><a href="https://coroasdefloresbrasilia.com.br/" target="_blank">https://coroasdefloresbrasilia.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>7</td>
+                <td class="kw-cell">coroa de flores em brasilia</td>
+                <td class="center"><span class="badge bg-red">48</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">0</td>
+                <td class="right">27%</td>
+                <td class="right">R$ 2.16</td>
+                <td class="url-cell"><a href="https://coroasdefloresbrasilia.com.br/termos-de-servico" target="_blank">https://coroasdefloresbrasilia.com.br/termos-de-servico</a></td>
+            </tr>
+            <tr class="">
+                <td>8</td>
+                <td class="kw-cell">coroa de flores em brasilia</td>
+                <td class="center"><span class="badge bg-red">49</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">0</td>
+                <td class="right">27%</td>
+                <td class="right">R$ 2.16</td>
+                <td class="url-cell"><a href="https://coroasdefloresbrasilia.com.br/termos-de-servico" target="_blank">https://coroasdefloresbrasilia.com.br/termos-de-servico</a></td>
+            </tr>
+            <tr class="alt">
+                <td>9</td>
+                <td class="kw-cell">coroa velorio</td>
+                <td class="center"><span class="badge bg-red">77</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">390</td>
+                <td class="right">0</td>
+                <td class="right">26%</td>
+                <td class="right">R$ 1.62</td>
+                <td class="url-cell"><a href="https://coroasdefloresbrasilia.com.br/" target="_blank">https://coroasdefloresbrasilia.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>10</td>
+                <td class="kw-cell">flores para velório</td>
+                <td class="center"><span class="badge bg-red">64</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">210</td>
+                <td class="right">0</td>
+                <td class="right">21%</td>
+                <td class="right">R$ 1.25</td>
+                <td class="url-cell"><a href="https://coroasdefloresbrasilia.com.br/" target="_blank">https://coroasdefloresbrasilia.com.br/</a></td>
+            </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="domain-section" id="coroaflorescuritiba-com-br">
+            <div class="domain-header">
+                <h2>coroaflorescuritiba.com.br</h2>
+                <div class="domain-stats">
+                    <span class="stat"><strong>10</strong> keywords</span>
+                    <span class="stat"><strong>100</strong> traffic</span>
+                    <span class="stat">Avg pos: <strong>20.6</strong></span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Keyword</th>
+                            <th>Position</th>
+                            <th>Change</th>
+                            <th>Volume</th>
+                            <th>Traffic</th>
+                            <th>KD%</th>
+                            <th>CPC</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+            <tr class="alt">
+                <td>1</td>
+                <td class="kw-cell">coroa de flores em curitiba</td>
+                <td class="center"><span class="badge bg-green">2</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">480</td>
+                <td class="right">39</td>
+                <td class="right">16%</td>
+                <td class="right">R$ 2.24</td>
+                <td class="url-cell"><a href="https://coroaflorescuritiba.com.br/" target="_blank">https://coroaflorescuritiba.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>2</td>
+                <td class="kw-cell">coroa de flores curitiba</td>
+                <td class="center"><span class="badge bg-green">2</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">390</td>
+                <td class="right">31</td>
+                <td class="right">9%</td>
+                <td class="right">R$ 2.08</td>
+                <td class="url-cell"><a href="https://coroaflorescuritiba.com.br/" target="_blank">https://coroaflorescuritiba.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>3</td>
+                <td class="kw-cell">coroas curitiba</td>
+                <td class="center"><span class="badge bg-green">2</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">210</td>
+                <td class="right">27</td>
+                <td class="right">14%</td>
+                <td class="right">R$ 2.11</td>
+                <td class="url-cell"><a href="https://coroaflorescuritiba.com.br/" target="_blank">https://coroaflorescuritiba.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>4</td>
+                <td class="kw-cell">coroas 24h</td>
+                <td class="center"><span class="badge bg-blue">10</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">90</td>
+                <td class="right">1</td>
+                <td class="right">52%</td>
+                <td class="right">R$ 2.07</td>
+                <td class="url-cell"><a href="https://coroaflorescuritiba.com.br/" target="_blank">https://coroaflorescuritiba.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>5</td>
+                <td class="kw-cell">coroas 24h</td>
+                <td class="center"><span class="badge bg-yellow">11</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">90</td>
+                <td class="right">1</td>
+                <td class="right">52%</td>
+                <td class="right">R$ 2.07</td>
+                <td class="url-cell"><a href="https://coroaflorescuritiba.com.br/" target="_blank">https://coroaflorescuritiba.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>6</td>
+                <td class="kw-cell">coroas de flores</td>
+                <td class="center"><span class="badge bg-red">33</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">1.600</td>
+                <td class="right">1</td>
+                <td class="right">45%</td>
+                <td class="right">R$ 1.40</td>
+                <td class="url-cell"><a href="https://coroaflorescuritiba.com.br/" target="_blank">https://coroaflorescuritiba.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>7</td>
+                <td class="kw-cell">lacos para sempre comercio de flores ltda</td>
+                <td class="center"><span class="badge bg-yellow">19</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">0</td>
+                <td class="right">14%</td>
+                <td class="right">R$ 1.18</td>
+                <td class="url-cell"><a href="https://coroaflorescuritiba.com.br/" target="_blank">https://coroaflorescuritiba.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>8</td>
+                <td class="kw-cell">floricultura em curitiba 24 horas</td>
+                <td class="center"><span class="badge bg-red">53</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">42%</td>
+                <td class="right">R$ 0.31</td>
+                <td class="url-cell"><a href="https://coroaflorescuritiba.com.br/" target="_blank">https://coroaflorescuritiba.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>9</td>
+                <td class="kw-cell">coroas funebre</td>
+                <td class="center"><span class="badge bg-red">36</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">320</td>
+                <td class="right">0</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 0.91</td>
+                <td class="url-cell"><a href="https://coroaflorescuritiba.com.br/" target="_blank">https://coroaflorescuritiba.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>10</td>
+                <td class="kw-cell">coroas de flores</td>
+                <td class="center"><span class="badge bg-red">38</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">1.600</td>
+                <td class="right">0</td>
+                <td class="right">45%</td>
+                <td class="right">R$ 1.40</td>
+                <td class="url-cell"><a href="https://coroaflorescuritiba.com.br/" target="_blank">https://coroaflorescuritiba.com.br/</a></td>
+            </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="domain-section" id="coroafloresportoalegre-com-br">
+            <div class="domain-header">
+                <h2>coroafloresportoalegre.com.br</h2>
+                <div class="domain-stats">
+                    <span class="stat"><strong>10</strong> keywords</span>
+                    <span class="stat"><strong>55</strong> traffic</span>
+                    <span class="stat">Avg pos: <strong>17.2</strong></span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Keyword</th>
+                            <th>Position</th>
+                            <th>Change</th>
+                            <th>Volume</th>
+                            <th>Traffic</th>
+                            <th>KD%</th>
+                            <th>CPC</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+            <tr class="alt">
+                <td>1</td>
+                <td class="kw-cell">coroa de flores</td>
+                <td class="center"><span class="badge bg-yellow">19</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">18.100</td>
+                <td class="right">27</td>
+                <td class="right">47%</td>
+                <td class="right">R$ 1.40</td>
+                <td class="url-cell"><a href="https://coroafloresportoalegre.com.br/" target="_blank">https://coroafloresportoalegre.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>2</td>
+                <td class="kw-cell">coroa de flores em porto alegre</td>
+                <td class="center"><span class="badge bg-green">3</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">11</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 1.87</td>
+                <td class="url-cell"><a href="https://coroafloresportoalegre.com.br/" target="_blank">https://coroafloresportoalegre.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>3</td>
+                <td class="kw-cell">coroa de flores em porto alegre</td>
+                <td class="center"><span class="badge bg-blue">8</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">4</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 1.87</td>
+                <td class="url-cell"><a href="https://coroafloresportoalegre.com.br/coroas-de-flores/coroa-de-flores-premium-6/20" target="_blank">oalegre.com.br/coroas-de-flores/coroa-de-flores-premium-6/20</a></td>
+            </tr>
+            <tr class="">
+                <td>4</td>
+                <td class="kw-cell">coroa flores</td>
+                <td class="center"><span class="badge bg-yellow">15</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">1.600</td>
+                <td class="right">4</td>
+                <td class="right">28%</td>
+                <td class="right">R$ 1.40</td>
+                <td class="url-cell"><a href="https://coroafloresportoalegre.com.br/" target="_blank">https://coroafloresportoalegre.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>5</td>
+                <td class="kw-cell">coroa de flores porto alegre</td>
+                <td class="center"><span class="badge bg-green">2</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">210</td>
+                <td class="right">3</td>
+                <td class="right">28%</td>
+                <td class="right">R$ 1.62</td>
+                <td class="url-cell"><a href="https://coroafloresportoalegre.com.br/" target="_blank">https://coroafloresportoalegre.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>6</td>
+                <td class="kw-cell">coroa de flores em bauru</td>
+                <td class="center"><span class="badge bg-blue">5</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">3</td>
+                <td class="right">9%</td>
+                <td class="right">R$ 0.70</td>
+                <td class="url-cell"><a href="https://coroafloresportoalegre.com.br/coroas-de-flores/funeraria-terra-branca-bauru-sp" target="_blank">egre.com.br/coroas-de-flores/funeraria-terra-branca-bauru-sp</a></td>
+            </tr>
+            <tr class="alt">
+                <td>7</td>
+                <td class="kw-cell">coroa de flor</td>
+                <td class="center"><span class="badge bg-yellow">20</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">1.600</td>
+                <td class="right">2</td>
+                <td class="right">35%</td>
+                <td class="right">R$ 1.40</td>
+                <td class="url-cell"><a href="https://coroafloresportoalegre.com.br/" target="_blank">https://coroafloresportoalegre.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>8</td>
+                <td class="kw-cell">coroa de flores valor</td>
+                <td class="center"><span class="badge bg-red">24</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">1.300</td>
+                <td class="right">1</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.04</td>
+                <td class="url-cell"><a href="https://coroafloresportoalegre.com.br/" target="_blank">https://coroafloresportoalegre.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>9</td>
+                <td class="kw-cell">funeraria terra branca de bauru</td>
+                <td class="center"><span class="badge bg-red">35</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">90</td>
+                <td class="right">0</td>
+                <td class="right">12%</td>
+                <td class="right">R$ 0.00</td>
+                <td class="url-cell"><a href="https://coroafloresportoalegre.com.br/coroas-de-flores/funeraria-terra-branca-bauru-sp" target="_blank">egre.com.br/coroas-de-flores/funeraria-terra-branca-bauru-sp</a></td>
+            </tr>
+            <tr class="">
+                <td>10</td>
+                <td class="kw-cell">floricultura almenara</td>
+                <td class="center"><span class="badge bg-red">41</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">0</td>
+                <td class="right">15%</td>
+                <td class="right">R$ 0.10</td>
+                <td class="url-cell"><a href="https://coroafloresportoalegre.com.br/coroas-de-flores/almenara-mg" target="_blank">//coroafloresportoalegre.com.br/coroas-de-flores/almenara-mg</a></td>
+            </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="domain-section" id="coroadefloressalvador-com-br">
+            <div class="domain-header">
+                <h2>coroadefloressalvador.com.br</h2>
+                <div class="domain-stats">
+                    <span class="stat"><strong>10</strong> keywords</span>
+                    <span class="stat"><strong>53</strong> traffic</span>
+                    <span class="stat">Avg pos: <strong>28.0</strong></span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Keyword</th>
+                            <th>Position</th>
+                            <th>Change</th>
+                            <th>Volume</th>
+                            <th>Traffic</th>
+                            <th>KD%</th>
+                            <th>CPC</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+            <tr class="alt">
+                <td>1</td>
+                <td class="kw-cell">coroas com local</td>
+                <td class="center"><span class="badge bg-green">3</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">320</td>
+                <td class="right">26</td>
+                <td class="right">21%</td>
+                <td class="right">R$ 0.95</td>
+                <td class="url-cell"><a href="https://coroadefloressalvador.com.br/" target="_blank">https://coroadefloressalvador.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>2</td>
+                <td class="kw-cell">coroa de flores salvador</td>
+                <td class="center"><span class="badge bg-green">2</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">18</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.09</td>
+                <td class="url-cell"><a href="https://coroadefloressalvador.com.br/" target="_blank">https://coroadefloressalvador.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>3</td>
+                <td class="kw-cell">coroa de flores em salvador</td>
+                <td class="center"><span class="badge bg-green">3</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">9</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.09</td>
+                <td class="url-cell"><a href="https://coroadefloressalvador.com.br/" target="_blank">https://coroadefloressalvador.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>4</td>
+                <td class="kw-cell">coroas de</td>
+                <td class="center"><span class="badge bg-red">92</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">210</td>
+                <td class="right">0</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 1.86</td>
+                <td class="url-cell"><a href="https://coroadefloressalvador.com.br/" target="_blank">https://coroadefloressalvador.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>5</td>
+                <td class="kw-cell">coroa de flores salvador</td>
+                <td class="center"><span class="badge bg-yellow">14</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.09</td>
+                <td class="url-cell"><a href="https://coroadefloressalvador.com.br/coroas-de-flores/coroa-de-flores-premium-5/19" target="_blank">alvador.com.br/coroas-de-flores/coroa-de-flores-premium-5/19</a></td>
+            </tr>
+            <tr class="">
+                <td>6</td>
+                <td class="kw-cell">coroa de flores salvador</td>
+                <td class="center"><span class="badge bg-yellow">18</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.09</td>
+                <td class="url-cell"><a href="https://coroadefloressalvador.com.br/coroa-de-flores/" target="_blank">https://coroadefloressalvador.com.br/coroa-de-flores/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>7</td>
+                <td class="kw-cell">coroa de flores salvador</td>
+                <td class="center"><span class="badge bg-red">23</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.09</td>
+                <td class="url-cell"><a href="https://coroadefloressalvador.com.br/coroa-de-flores/" target="_blank">https://coroadefloressalvador.com.br/coroa-de-flores/</a></td>
+            </tr>
+            <tr class="">
+                <td>8</td>
+                <td class="kw-cell">coroa de flores salvador</td>
+                <td class="center"><span class="badge bg-red">30</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.09</td>
+                <td class="url-cell"><a href="https://coroadefloressalvador.com.br/coroa-de-flores/" target="_blank">https://coroadefloressalvador.com.br/coroa-de-flores/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>9</td>
+                <td class="kw-cell">coroa de flores salvador</td>
+                <td class="center"><span class="badge bg-red">43</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.09</td>
+                <td class="url-cell"><a href="https://coroadefloressalvador.com.br/coroas-de-flores/coroa-de-flores-basica-1/364" target="_blank">alvador.com.br/coroas-de-flores/coroa-de-flores-basica-1/364</a></td>
+            </tr>
+            <tr class="">
+                <td>10</td>
+                <td class="kw-cell">coroa de flores salvador</td>
+                <td class="center"><span class="badge bg-red">52</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.09</td>
+                <td class="url-cell"><a href="https://coroadefloressalvador.com.br/coroas-de-flores/coroa-de-flores-premium-2/3" target="_blank">salvador.com.br/coroas-de-flores/coroa-de-flores-premium-2/3</a></td>
+            </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="domain-section" id="lacosparasempre-com-br">
+            <div class="domain-header">
+                <h2>lacosparasempre.com.br</h2>
+                <div class="domain-stats">
+                    <span class="stat"><strong>3</strong> keywords</span>
+                    <span class="stat"><strong>30</strong> traffic</span>
+                    <span class="stat">Avg pos: <strong>8.0</strong></span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Keyword</th>
+                            <th>Position</th>
+                            <th>Change</th>
+                            <th>Volume</th>
+                            <th>Traffic</th>
+                            <th>KD%</th>
+                            <th>CPC</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+            <tr class="alt">
+                <td>1</td>
+                <td class="kw-cell">lacos para sempre comercio de flores ltda</td>
+                <td class="center"><span class="badge bg-green">1</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">27</td>
+                <td class="right">14%</td>
+                <td class="right">R$ 1.18</td>
+                <td class="url-cell"><a href="https://lacosparasempre.com.br/" target="_blank">https://lacosparasempre.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>2</td>
+                <td class="kw-cell">flores e laços</td>
+                <td class="center"><span class="badge bg-blue">7</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">210</td>
+                <td class="right">3</td>
+                <td class="right">32%</td>
+                <td class="right">R$ 0.46</td>
+                <td class="url-cell"><a href="https://lacosparasempre.com.br/" target="_blank">https://lacosparasempre.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>3</td>
+                <td class="kw-cell">flores e laços</td>
+                <td class="center"><span class="badge bg-yellow">16</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">210</td>
+                <td class="right">0</td>
+                <td class="right">32%</td>
+                <td class="right">R$ 0.46</td>
+                <td class="url-cell"><a href="https://lacosparasempre.com.br/" target="_blank">https://lacosparasempre.com.br/</a></td>
+            </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="domain-section" id="coroadefloressantos-com-br">
+            <div class="domain-header">
+                <h2>coroadefloressantos.com.br</h2>
+                <div class="domain-stats">
+                    <span class="stat"><strong>10</strong> keywords</span>
+                    <span class="stat"><strong>27</strong> traffic</span>
+                    <span class="stat">Avg pos: <strong>28.8</strong></span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Keyword</th>
+                            <th>Position</th>
+                            <th>Change</th>
+                            <th>Volume</th>
+                            <th>Traffic</th>
+                            <th>KD%</th>
+                            <th>CPC</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+            <tr class="alt">
+                <td>1</td>
+                <td class="kw-cell">coroa de flores santos</td>
+                <td class="center"><span class="badge bg-green">2</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">9</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 1.81</td>
+                <td class="url-cell"><a href="https://coroadefloressantos.com.br/" target="_blank">https://coroadefloressantos.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>2</td>
+                <td class="kw-cell">flores santos</td>
+                <td class="center"><span class="badge bg-blue">5</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">260</td>
+                <td class="right">7</td>
+                <td class="right">11%</td>
+                <td class="right">R$ 0.42</td>
+                <td class="url-cell"><a href="https://coroadefloressantos.com.br/" target="_blank">https://coroadefloressantos.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>3</td>
+                <td class="kw-cell">coroa de flores em santos</td>
+                <td class="center"><span class="badge bg-green">2</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">90</td>
+                <td class="right">7</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 1.81</td>
+                <td class="url-cell"><a href="https://coroadefloressantos.com.br/" target="_blank">https://coroadefloressantos.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>4</td>
+                <td class="kw-cell">coroa de flores santos</td>
+                <td class="center"><span class="badge bg-blue">9</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">2</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 1.81</td>
+                <td class="url-cell"><a href="https://coroadefloressantos.com.br/coroas-de-flores/coroa-de-flores-premium-1/2" target="_blank">essantos.com.br/coroas-de-flores/coroa-de-flores-premium-1/2</a></td>
+            </tr>
+            <tr class="alt">
+                <td>5</td>
+                <td class="kw-cell">flores do campo laranja</td>
+                <td class="center"><span class="badge bg-blue">7</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">90</td>
+                <td class="right">1</td>
+                <td class="right">8%</td>
+                <td class="right">R$ 0.00</td>
+                <td class="url-cell"><a href="https://coroadefloressantos.com.br/coroas-de-flores/coroa-de-flores-luxo-3/23" target="_blank">oressantos.com.br/coroas-de-flores/coroa-de-flores-luxo-3/23</a></td>
+            </tr>
+            <tr class="">
+                <td>6</td>
+                <td class="kw-cell">coroa de flores em santos</td>
+                <td class="center"><span class="badge bg-blue">9</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">90</td>
+                <td class="right">1</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 1.81</td>
+                <td class="url-cell"><a href="https://coroadefloressantos.com.br/coroas-de-flores/coroa-de-flores-luxo-5/25" target="_blank">oressantos.com.br/coroas-de-flores/coroa-de-flores-luxo-5/25</a></td>
+            </tr>
+            <tr class="alt">
+                <td>7</td>
+                <td class="kw-cell">site para coroas</td>
+                <td class="center"><span class="badge bg-red">91</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">0</td>
+                <td class="right">13%</td>
+                <td class="right">R$ 0.00</td>
+                <td class="url-cell"><a href="https://coroadefloressantos.com.br/privacidade-e-cookies" target="_blank">https://coroadefloressantos.com.br/privacidade-e-cookies</a></td>
+            </tr>
+            <tr class="">
+                <td>8</td>
+                <td class="kw-cell">coroa de flores comprar</td>
+                <td class="center"><span class="badge bg-red">60</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">55%</td>
+                <td class="right">R$ 1.65</td>
+                <td class="url-cell"><a href="https://coroadefloressantos.com.br/" target="_blank">https://coroadefloressantos.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>9</td>
+                <td class="kw-cell">coroa de flores onde comprar</td>
+                <td class="center"><span class="badge bg-yellow">18</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">0</td>
+                <td class="right">54%</td>
+                <td class="right">R$ 1.65</td>
+                <td class="url-cell"><a href="https://coroadefloressantos.com.br/" target="_blank">https://coroadefloressantos.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>10</td>
+                <td class="kw-cell">coroa de flores es 24 horas</td>
+                <td class="center"><span class="badge bg-red">85</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">90</td>
+                <td class="right">0</td>
+                <td class="right">22%</td>
+                <td class="right">R$ 0.77</td>
+                <td class="url-cell"><a href="https://coroadefloressantos.com.br/" target="_blank">https://coroadefloressantos.com.br/</a></td>
+            </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="domain-section" id="coroasfloresbelohorizonte-com-br">
+            <div class="domain-header">
+                <h2>coroasfloresbelohorizonte.com.br</h2>
+                <div class="domain-stats">
+                    <span class="stat"><strong>10</strong> keywords</span>
+                    <span class="stat"><strong>21</strong> traffic</span>
+                    <span class="stat">Avg pos: <strong>28.9</strong></span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Keyword</th>
+                            <th>Position</th>
+                            <th>Change</th>
+                            <th>Volume</th>
+                            <th>Traffic</th>
+                            <th>KD%</th>
+                            <th>CPC</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+            <tr class="alt">
+                <td>1</td>
+                <td class="kw-cell">bh coroas</td>
+                <td class="center"><span class="badge bg-blue">5</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">6</td>
+                <td class="right">25%</td>
+                <td class="right">R$ 2.50</td>
+                <td class="url-cell"><a href="https://coroasfloresbelohorizonte.com.br/" target="_blank">https://coroasfloresbelohorizonte.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>2</td>
+                <td class="kw-cell">coroas bh</td>
+                <td class="center"><span class="badge bg-blue">4</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">4</td>
+                <td class="right">25%</td>
+                <td class="right">R$ 2.50</td>
+                <td class="url-cell"><a href="https://coroasfloresbelohorizonte.com.br/" target="_blank">https://coroasfloresbelohorizonte.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>3</td>
+                <td class="kw-cell">coroas em bh</td>
+                <td class="center"><span class="badge bg-blue">6</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">4</td>
+                <td class="right">29%</td>
+                <td class="right">R$ 2.50</td>
+                <td class="url-cell"><a href="https://coroasfloresbelohorizonte.com.br/" target="_blank">https://coroasfloresbelohorizonte.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>4</td>
+                <td class="kw-cell">coroa de flores em bh</td>
+                <td class="center"><span class="badge bg-blue">7</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">4</td>
+                <td class="right">27%</td>
+                <td class="right">R$ 3.18</td>
+                <td class="url-cell"><a href="https://coroasfloresbelohorizonte.com.br/" target="_blank">https://coroasfloresbelohorizonte.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>5</td>
+                <td class="kw-cell">coroa de flores belo horizonte</td>
+                <td class="center"><span class="badge bg-blue">8</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">3</td>
+                <td class="right">40%</td>
+                <td class="right">R$ 2.43</td>
+                <td class="url-cell"><a href="https://coroasfloresbelohorizonte.com.br/" target="_blank">https://coroasfloresbelohorizonte.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>6</td>
+                <td class="kw-cell">floricultura bh 24 horas</td>
+                <td class="center"><span class="badge bg-red">53</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">25%</td>
+                <td class="right">R$ 0.20</td>
+                <td class="url-cell"><a href="https://coroasfloresbelohorizonte.com.br/" target="_blank">https://coroasfloresbelohorizonte.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>7</td>
+                <td class="kw-cell">coroas velorio</td>
+                <td class="center"><span class="badge bg-red">79</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">390</td>
+                <td class="right">0</td>
+                <td class="right">41%</td>
+                <td class="right">R$ 1.61</td>
+                <td class="url-cell"><a href="https://coroasfloresbelohorizonte.com.br/" target="_blank">https://coroasfloresbelohorizonte.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>8</td>
+                <td class="kw-cell">coroas para velorio</td>
+                <td class="center"><span class="badge bg-red">62</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">480</td>
+                <td class="right">0</td>
+                <td class="right">63%</td>
+                <td class="right">R$ 1.61</td>
+                <td class="url-cell"><a href="https://coroasfloresbelohorizonte.com.br/" target="_blank">https://coroasfloresbelohorizonte.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>9</td>
+                <td class="kw-cell">coroa de flores onde comprar</td>
+                <td class="center"><span class="badge bg-red">22</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">0</td>
+                <td class="right">54%</td>
+                <td class="right">R$ 1.65</td>
+                <td class="url-cell"><a href="https://coroasfloresbelohorizonte.com.br/" target="_blank">https://coroasfloresbelohorizonte.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>10</td>
+                <td class="kw-cell">coroa de flores belo horizonte</td>
+                <td class="center"><span class="badge bg-red">43</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">40%</td>
+                <td class="right">R$ 2.43</td>
+                <td class="url-cell"><a href="https://coroasfloresbelohorizonte.com.br/coroas-de-flores/coroa-de-flores-premium-2/3" target="_blank">orizonte.com.br/coroas-de-flores/coroa-de-flores-premium-2/3</a></td>
+            </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="domain-section" id="coroadefloresrecife-com-br">
+            <div class="domain-header">
+                <h2>coroadefloresrecife.com.br</h2>
+                <div class="domain-stats">
+                    <span class="stat"><strong>10</strong> keywords</span>
+                    <span class="stat"><strong>14</strong> traffic</span>
+                    <span class="stat">Avg pos: <strong>43.7</strong></span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Keyword</th>
+                            <th>Position</th>
+                            <th>Change</th>
+                            <th>Volume</th>
+                            <th>Traffic</th>
+                            <th>KD%</th>
+                            <th>CPC</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+            <tr class="alt">
+                <td>1</td>
+                <td class="kw-cell">coroa de flores em recife</td>
+                <td class="center"><span class="badge bg-blue">5</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">5</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 1.05</td>
+                <td class="url-cell"><a href="https://coroadefloresrecife.com.br/" target="_blank">https://coroadefloresrecife.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>2</td>
+                <td class="kw-cell">coroa de flores recife</td>
+                <td class="center"><span class="badge bg-blue">5</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">5</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.05</td>
+                <td class="url-cell"><a href="https://coroadefloresrecife.com.br/" target="_blank">https://coroadefloresrecife.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>3</td>
+                <td class="kw-cell">coroa de flores em recife</td>
+                <td class="center"><span class="badge bg-blue">8</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">4</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 1.05</td>
+                <td class="url-cell"><a href="https://coroadefloresrecife.com.br/coroas-de-flores/coroa-de-flores-luxo-1/21" target="_blank">oresrecife.com.br/coroas-de-flores/coroa-de-flores-luxo-1/21</a></td>
+            </tr>
+            <tr class="">
+                <td>4</td>
+                <td class="kw-cell">coroa de flores em recife</td>
+                <td class="center"><span class="badge bg-yellow">20</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">0</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 1.05</td>
+                <td class="url-cell"><a href="https://coroadefloresrecife.com.br/coroas-de-flores/coroa-de-flores-2c-luxo-02/31" target="_blank">recife.com.br/coroas-de-flores/coroa-de-flores-2c-luxo-02/31</a></td>
+            </tr>
+            <tr class="alt">
+                <td>5</td>
+                <td class="kw-cell">coroa de flores em recife</td>
+                <td class="center"><span class="badge bg-red">28</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">0</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 1.05</td>
+                <td class="url-cell"><a href="https://coroadefloresrecife.com.br/coroas-de-flores/coroa-de-flores-premium-3/1" target="_blank">esrecife.com.br/coroas-de-flores/coroa-de-flores-premium-3/1</a></td>
+            </tr>
+            <tr class="">
+                <td>6</td>
+                <td class="kw-cell">coroa de flores em recife</td>
+                <td class="center"><span class="badge bg-red">48</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">0</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 1.05</td>
+                <td class="url-cell"><a href="https://coroadefloresrecife.com.br/coroas-de-flores/coroa-de-flores-2c-luxo-5/34" target="_blank">srecife.com.br/coroas-de-flores/coroa-de-flores-2c-luxo-5/34</a></td>
+            </tr>
+            <tr class="alt">
+                <td>7</td>
+                <td class="kw-cell">coroa de flores em recife</td>
+                <td class="center"><span class="badge bg-red">66</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">0</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 1.05</td>
+                <td class="url-cell"><a href="https://coroadefloresrecife.com.br/coroas-de-flores/coroa-de-flores-super-luxo-1/27" target="_blank">cife.com.br/coroas-de-flores/coroa-de-flores-super-luxo-1/27</a></td>
+            </tr>
+            <tr class="">
+                <td>8</td>
+                <td class="kw-cell">coroa de flores em recife</td>
+                <td class="center"><span class="badge bg-red">79</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">0</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 1.05</td>
+                <td class="url-cell"><a href="https://coroadefloresrecife.com.br/coroas-de-flores/coroa-de-flores-2c-luxo-5/34" target="_blank">srecife.com.br/coroas-de-flores/coroa-de-flores-2c-luxo-5/34</a></td>
+            </tr>
+            <tr class="alt">
+                <td>9</td>
+                <td class="kw-cell">coroa velorio</td>
+                <td class="center"><span class="badge bg-red">83</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">390</td>
+                <td class="right">0</td>
+                <td class="right">26%</td>
+                <td class="right">R$ 1.62</td>
+                <td class="url-cell"><a href="https://coroadefloresrecife.com.br/" target="_blank">https://coroadefloresrecife.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>10</td>
+                <td class="kw-cell">coroa velorio</td>
+                <td class="center"><span class="badge bg-red">95</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">390</td>
+                <td class="right">0</td>
+                <td class="right">26%</td>
+                <td class="right">R$ 1.62</td>
+                <td class="url-cell"><a href="https://coroadefloresrecife.com.br/" target="_blank">https://coroadefloresrecife.com.br/</a></td>
+            </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="domain-section" id="coroasdefloressaopaulo-com-br">
+            <div class="domain-header">
+                <h2>coroasdefloressaopaulo.com.br</h2>
+                <div class="domain-stats">
+                    <span class="stat"><strong>9</strong> keywords</span>
+                    <span class="stat"><strong>10</strong> traffic</span>
+                    <span class="stat">Avg pos: <strong>31.7</strong></span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Keyword</th>
+                            <th>Position</th>
+                            <th>Change</th>
+                            <th>Volume</th>
+                            <th>Traffic</th>
+                            <th>KD%</th>
+                            <th>CPC</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+            <tr class="alt">
+                <td>1</td>
+                <td class="kw-cell">coroa de flores nobres</td>
+                <td class="center"><span class="badge bg-blue">4</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">210</td>
+                <td class="right">9</td>
+                <td class="right">8%</td>
+                <td class="right">R$ 1.11</td>
+                <td class="url-cell"><a href="https://coroasdefloressaopaulo.com.br/coroas-de-flores/coroa-de-flores-super-luxo-3/29" target="_blank">aulo.com.br/coroas-de-flores/coroa-de-flores-super-luxo-3/29</a></td>
+            </tr>
+            <tr class="">
+                <td>2</td>
+                <td class="kw-cell">coroa de flores em sp</td>
+                <td class="center"><span class="badge bg-blue">5</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">210</td>
+                <td class="right">1</td>
+                <td class="right">51%</td>
+                <td class="right">R$ 2.54</td>
+                <td class="url-cell"><a href="https://coroasdefloressaopaulo.com.br/" target="_blank">https://coroasdefloressaopaulo.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>3</td>
+                <td class="kw-cell">coroa de flores sao paulo</td>
+                <td class="center"><span class="badge bg-red">33</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">0</td>
+                <td class="right">27%</td>
+                <td class="right">R$ 2.50</td>
+                <td class="url-cell"><a href="https://coroasdefloressaopaulo.com.br/coroas-de-flores/coroa-de-flores-2c-luxo-4/33" target="_blank">aopaulo.com.br/coroas-de-flores/coroa-de-flores-2c-luxo-4/33</a></td>
+            </tr>
+            <tr class="">
+                <td>4</td>
+                <td class="kw-cell">mensagem de coroa de flores</td>
+                <td class="center"><span class="badge bg-red">32</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">210</td>
+                <td class="right">0</td>
+                <td class="right">4%</td>
+                <td class="right">R$ 0.14</td>
+                <td class="url-cell"><a href="http://coroasdefloressaopaulo.com.br/frases-de-homenagens" target="_blank">http://coroasdefloressaopaulo.com.br/frases-de-homenagens</a></td>
+            </tr>
+            <tr class="alt">
+                <td>5</td>
+                <td class="kw-cell">floricultura flores cor de rosa</td>
+                <td class="center"><span class="badge bg-red">62</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 0.18</td>
+                <td class="url-cell"><a href="https://coroasdefloressaopaulo.com.br/coroas-de-flores/coroa-de-flores-de-rosas/26" target="_blank">saopaulo.com.br/coroas-de-flores/coroa-de-flores-de-rosas/26</a></td>
+            </tr>
+            <tr class="">
+                <td>6</td>
+                <td class="kw-cell">coroa de flores em sao paulo</td>
+                <td class="center"><span class="badge bg-red">21</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">0</td>
+                <td class="right">43%</td>
+                <td class="right">R$ 2.50</td>
+                <td class="url-cell"><a href="https://coroasdefloressaopaulo.com.br/" target="_blank">https://coroasdefloressaopaulo.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>7</td>
+                <td class="kw-cell">lacos para sempre</td>
+                <td class="center"><span class="badge bg-red">33</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">210</td>
+                <td class="right">0</td>
+                <td class="right">15%</td>
+                <td class="right">R$ 1.85</td>
+                <td class="url-cell"><a href="https://coroasdefloressaopaulo.com.br/privacidade-e-cookies" target="_blank">https://coroasdefloressaopaulo.com.br/privacidade-e-cookies</a></td>
+            </tr>
+            <tr class="">
+                <td>8</td>
+                <td class="kw-cell">flores palmas de santa rita</td>
+                <td class="center"><span class="badge bg-red">29</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">260</td>
+                <td class="right">0</td>
+                <td class="right">29%</td>
+                <td class="right">R$ 0.08</td>
+                <td class="url-cell"><a href="https://coroasdefloressaopaulo.com.br/coroas-de-flores/coroa-de-flores-super-luxo-1/27" target="_blank">aulo.com.br/coroas-de-flores/coroa-de-flores-super-luxo-1/27</a></td>
+            </tr>
+            <tr class="alt">
+                <td>9</td>
+                <td class="kw-cell">frases para colocar na coroa de flores</td>
+                <td class="center"><span class="badge bg-red">66</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">0</td>
+                <td class="right">3%</td>
+                <td class="right">R$ 0.07</td>
+                <td class="url-cell"><a href="http://coroasdefloressaopaulo.com.br/frases-de-homenagens" target="_blank">http://coroasdefloressaopaulo.com.br/frases-de-homenagens</a></td>
+            </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="domain-section" id="coroasflorescampinas-com-br">
+            <div class="domain-header">
+                <h2>coroasflorescampinas.com.br</h2>
+                <div class="domain-stats">
+                    <span class="stat"><strong>10</strong> keywords</span>
+                    <span class="stat"><strong>7</strong> traffic</span>
+                    <span class="stat">Avg pos: <strong>39.0</strong></span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Keyword</th>
+                            <th>Position</th>
+                            <th>Change</th>
+                            <th>Volume</th>
+                            <th>Traffic</th>
+                            <th>KD%</th>
+                            <th>CPC</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+            <tr class="alt">
+                <td>1</td>
+                <td class="kw-cell">coroa de flores em campinas</td>
+                <td class="center"><span class="badge bg-blue">5</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">4</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 1.84</td>
+                <td class="url-cell"><a href="https://coroasflorescampinas.com.br/" target="_blank">https://coroasflorescampinas.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>2</td>
+                <td class="kw-cell">floricultura campinas 24 horas</td>
+                <td class="center"><span class="badge bg-blue">6</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">90</td>
+                <td class="right">2</td>
+                <td class="right">32%</td>
+                <td class="right">R$ 0.23</td>
+                <td class="url-cell"><a href="https://coroasflorescampinas.com.br/" target="_blank">https://coroasflorescampinas.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>3</td>
+                <td class="kw-cell">coroa de flores campinas</td>
+                <td class="center"><span class="badge bg-blue">4</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">1</td>
+                <td class="right">16%</td>
+                <td class="right">R$ 1.84</td>
+                <td class="url-cell"><a href="https://coroasflorescampinas.com.br/" target="_blank">https://coroasflorescampinas.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>4</td>
+                <td class="kw-cell">mensagem de coroa</td>
+                <td class="center"><span class="badge bg-yellow">19</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">90</td>
+                <td class="right">0</td>
+                <td class="right">4%</td>
+                <td class="right">R$ 0.12</td>
+                <td class="url-cell"><a href="https://coroasflorescampinas.com.br/frases-de-homenagens-para-coroas-de-flores/" target="_blank">scampinas.com.br/frases-de-homenagens-para-coroas-de-flores/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>5</td>
+                <td class="kw-cell">cora de flores</td>
+                <td class="center"><span class="badge bg-red">54</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">0</td>
+                <td class="right">41%</td>
+                <td class="right">R$ 1.45</td>
+                <td class="url-cell"><a href="https://coroasflorescampinas.com.br/" target="_blank">https://coroasflorescampinas.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>6</td>
+                <td class="kw-cell">coroas para velorio</td>
+                <td class="center"><span class="badge bg-red">56</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">480</td>
+                <td class="right">0</td>
+                <td class="right">63%</td>
+                <td class="right">R$ 1.61</td>
+                <td class="url-cell"><a href="https://coroasflorescampinas.com.br/" target="_blank">https://coroasflorescampinas.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>7</td>
+                <td class="kw-cell">coroa de rosas</td>
+                <td class="center"><span class="badge bg-red">68</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">260</td>
+                <td class="right">0</td>
+                <td class="right">19%</td>
+                <td class="right">R$ 1.39</td>
+                <td class="url-cell"><a href="https://coroasflorescampinas.com.br/coroas-de-flores/coroa-de-flores-de-rosas/26" target="_blank">campinas.com.br/coroas-de-flores/coroa-de-flores-de-rosas/26</a></td>
+            </tr>
+            <tr class="">
+                <td>8</td>
+                <td class="kw-cell">dizeres em coroa de flores</td>
+                <td class="center"><span class="badge bg-red">62</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">260</td>
+                <td class="right">0</td>
+                <td class="right">5%</td>
+                <td class="right">R$ 0.12</td>
+                <td class="url-cell"><a href="https://coroasflorescampinas.com.br/frases-de-homenagens-para-coroas-de-flores/" target="_blank">scampinas.com.br/frases-de-homenagens-para-coroas-de-flores/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>9</td>
+                <td class="kw-cell">palmas de santa rita flores</td>
+                <td class="center"><span class="badge bg-red">53</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">0</td>
+                <td class="right">20%</td>
+                <td class="right">R$ 0.03</td>
+                <td class="url-cell"><a href="https://coroasflorescampinas.com.br/coroas-de-flores/coroa-de-flores-super-luxo-1/27" target="_blank">inas.com.br/coroas-de-flores/coroa-de-flores-super-luxo-1/27</a></td>
+            </tr>
+            <tr class="">
+                <td>10</td>
+                <td class="kw-cell">coroa de flores em campinas</td>
+                <td class="center"><span class="badge bg-red">63</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">6%</td>
+                <td class="right">R$ 1.84</td>
+                <td class="url-cell"><a href="https://coroasflorescampinas.com.br/coroa-de-flores/" target="_blank">https://coroasflorescampinas.com.br/coroa-de-flores/</a></td>
+            </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="domain-section" id="coroadefloresgoiania-com-br">
+            <div class="domain-header">
+                <h2>coroadefloresgoiania.com.br</h2>
+                <div class="domain-stats">
+                    <span class="stat"><strong>10</strong> keywords</span>
+                    <span class="stat"><strong>7</strong> traffic</span>
+                    <span class="stat">Avg pos: <strong>37.5</strong></span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Keyword</th>
+                            <th>Position</th>
+                            <th>Change</th>
+                            <th>Volume</th>
+                            <th>Traffic</th>
+                            <th>KD%</th>
+                            <th>CPC</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+            <tr class="alt">
+                <td>1</td>
+                <td class="kw-cell">coroa de flores goiania</td>
+                <td class="center"><span class="badge bg-blue">5</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">4</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.65</td>
+                <td class="url-cell"><a href="https://coroadefloresgoiania.com.br/" target="_blank">https://coroadefloresgoiania.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>2</td>
+                <td class="kw-cell">goiania flores</td>
+                <td class="center"><span class="badge bg-yellow">13</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">590</td>
+                <td class="right">2</td>
+                <td class="right">18%</td>
+                <td class="right">R$ 0.30</td>
+                <td class="url-cell"><a href="https://coroadefloresgoiania.com.br/" target="_blank">https://coroadefloresgoiania.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>3</td>
+                <td class="kw-cell">coroa de flores em goiania</td>
+                <td class="center"><span class="badge bg-blue">8</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">1</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.65</td>
+                <td class="url-cell"><a href="https://coroadefloresgoiania.com.br/" target="_blank">https://coroadefloresgoiania.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>4</td>
+                <td class="kw-cell">coroa velorio</td>
+                <td class="center"><span class="badge bg-red">92</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">390</td>
+                <td class="right">0</td>
+                <td class="right">26%</td>
+                <td class="right">R$ 1.62</td>
+                <td class="url-cell"><a href="https://coroadefloresgoiania.com.br/" target="_blank">https://coroadefloresgoiania.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>5</td>
+                <td class="kw-cell">coroas de flores</td>
+                <td class="center"><span class="badge bg-red">51</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">1.600</td>
+                <td class="right">0</td>
+                <td class="right">45%</td>
+                <td class="right">R$ 1.40</td>
+                <td class="url-cell"><a href="https://coroadefloresgoiania.com.br/" target="_blank">https://coroadefloresgoiania.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>6</td>
+                <td class="kw-cell">coroa de flores goiania</td>
+                <td class="center"><span class="badge bg-yellow">17</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.65</td>
+                <td class="url-cell"><a href="https://coroadefloresgoiania.com.br/coroas-de-flores/coroa-de-flores-premium-2/3" target="_blank">sgoiania.com.br/coroas-de-flores/coroa-de-flores-premium-2/3</a></td>
+            </tr>
+            <tr class="alt">
+                <td>7</td>
+                <td class="kw-cell">coroa de flores goiania</td>
+                <td class="center"><span class="badge bg-red">21</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.65</td>
+                <td class="url-cell"><a href="https://coroadefloresgoiania.com.br/coroas-de-flores/coroa-de-flores-premium-3/1" target="_blank">sgoiania.com.br/coroas-de-flores/coroa-de-flores-premium-3/1</a></td>
+            </tr>
+            <tr class="">
+                <td>8</td>
+                <td class="kw-cell">coroa de flores goiania</td>
+                <td class="center"><span class="badge bg-red">40</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.65</td>
+                <td class="url-cell"><a href="https://coroadefloresgoiania.com.br/coroas-de-flores/coroa-de-flores-super-luxo-2/28" target="_blank">ania.com.br/coroas-de-flores/coroa-de-flores-super-luxo-2/28</a></td>
+            </tr>
+            <tr class="alt">
+                <td>9</td>
+                <td class="kw-cell">coroa de flores goiania</td>
+                <td class="center"><span class="badge bg-red">57</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.65</td>
+                <td class="url-cell"><a href="https://coroadefloresgoiania.com.br/coroas-de-flores/coroa-de-flores-super-luxo-2/28" target="_blank">ania.com.br/coroas-de-flores/coroa-de-flores-super-luxo-2/28</a></td>
+            </tr>
+            <tr class="">
+                <td>10</td>
+                <td class="kw-cell">coroa de flores goiania</td>
+                <td class="center"><span class="badge bg-red">71</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">7%</td>
+                <td class="right">R$ 1.65</td>
+                <td class="url-cell"><a href="https://coroadefloresgoiania.com.br/coroas-de-flores/coroa-de-flores-de-rosas/26" target="_blank">sgoiania.com.br/coroas-de-flores/coroa-de-flores-de-rosas/26</a></td>
+            </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="domain-section" id="coroasdefloresriodejaneiro-com-br">
+            <div class="domain-header">
+                <h2>coroasdefloresriodejaneiro.com.br</h2>
+                <div class="domain-stats">
+                    <span class="stat"><strong>10</strong> keywords</span>
+                    <span class="stat"><strong>0</strong> traffic</span>
+                    <span class="stat">Avg pos: <strong>47.7</strong></span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Keyword</th>
+                            <th>Position</th>
+                            <th>Change</th>
+                            <th>Volume</th>
+                            <th>Traffic</th>
+                            <th>KD%</th>
+                            <th>CPC</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+            <tr class="alt">
+                <td>1</td>
+                <td class="kw-cell">coroa de flores frases</td>
+                <td class="center"><span class="badge bg-red">50</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">170</td>
+                <td class="right">0</td>
+                <td class="right">2%</td>
+                <td class="right">R$ 0.10</td>
+                <td class="url-cell"><a href="https://www.coroasdefloresriodejaneiro.com.br/frases-de-homenagens-para-coroas-de-flores/" target="_blank">dejaneiro.com.br/frases-de-homenagens-para-coroas-de-flores/</a></td>
+            </tr>
+            <tr class="">
+                <td>2</td>
+                <td class="kw-cell">coroa de flores rj</td>
+                <td class="center"><span class="badge bg-red">32</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">210</td>
+                <td class="right">0</td>
+                <td class="right">11%</td>
+                <td class="right">R$ 1.51</td>
+                <td class="url-cell"><a href="https://coroasdefloresriodejaneiro.com.br/" target="_blank">https://coroasdefloresriodejaneiro.com.br/</a></td>
+            </tr>
+            <tr class="alt">
+                <td>3</td>
+                <td class="kw-cell">mensagem coroa de flores</td>
+                <td class="center"><span class="badge bg-red">35</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">480</td>
+                <td class="right">0</td>
+                <td class="right">3%</td>
+                <td class="right">R$ 0.18</td>
+                <td class="url-cell"><a href="https://www.coroasdefloresriodejaneiro.com.br/frases-de-homenagens-para-coroas-de-flores/" target="_blank">dejaneiro.com.br/frases-de-homenagens-para-coroas-de-flores/</a></td>
+            </tr>
+            <tr class="">
+                <td>4</td>
+                <td class="kw-cell">coroa de flores rio de janeiro</td>
+                <td class="center"><span class="badge bg-red">36</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">11%</td>
+                <td class="right">R$ 1.86</td>
+                <td class="url-cell"><a href="https://coroasdefloresriodejaneiro.com.br/coroas-de-flores/coroa-de-flores-de-rosas/26" target="_blank">ejaneiro.com.br/coroas-de-flores/coroa-de-flores-de-rosas/26</a></td>
+            </tr>
+            <tr class="alt">
+                <td>5</td>
+                <td class="kw-cell">coroa de flores rio de janeiro</td>
+                <td class="center"><span class="badge bg-red">54</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">11%</td>
+                <td class="right">R$ 1.86</td>
+                <td class="url-cell"><a href="https://coroasdefloresriodejaneiro.com.br/" target="_blank">https://coroasdefloresriodejaneiro.com.br/</a></td>
+            </tr>
+            <tr class="">
+                <td>6</td>
+                <td class="kw-cell">coroa de flores rio de janeiro</td>
+                <td class="center"><span class="badge bg-red">68</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">11%</td>
+                <td class="right">R$ 1.86</td>
+                <td class="url-cell"><a href="https://coroasdefloresriodejaneiro.com.br/coroas-de-flores/coroa-de-flores-2c-luxo-1/30" target="_blank">janeiro.com.br/coroas-de-flores/coroa-de-flores-2c-luxo-1/30</a></td>
+            </tr>
+            <tr class="alt">
+                <td>7</td>
+                <td class="kw-cell">coroa de flores rio de janeiro</td>
+                <td class="center"><span class="badge bg-red">86</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">140</td>
+                <td class="right">0</td>
+                <td class="right">11%</td>
+                <td class="right">R$ 1.86</td>
+                <td class="url-cell"><a href="https://coroasdefloresriodejaneiro.com.br/coroas-de-flores/coroa-de-flores-super-luxo-3/29" target="_blank">eiro.com.br/coroas-de-flores/coroa-de-flores-super-luxo-3/29</a></td>
+            </tr>
+            <tr class="">
+                <td>8</td>
+                <td class="kw-cell">coroa de flores no rio de janeiro</td>
+                <td class="center"><span class="badge bg-yellow">19</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">0</td>
+                <td class="right">9%</td>
+                <td class="right">R$ 1.86</td>
+                <td class="url-cell"><a href="https://coroasdefloresriodejaneiro.com.br/coroas-de-flores/coroa-de-flores-super-luxo-3/29" target="_blank">eiro.com.br/coroas-de-flores/coroa-de-flores-super-luxo-3/29</a></td>
+            </tr>
+            <tr class="alt">
+                <td>9</td>
+                <td class="kw-cell">coroa de flores no rio de janeiro</td>
+                <td class="center"><span class="badge bg-red">21</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">0</td>
+                <td class="right">9%</td>
+                <td class="right">R$ 1.86</td>
+                <td class="url-cell"><a href="https://coroasdefloresriodejaneiro.com.br/coroas-de-flores/coroa-de-flores-super-luxo-3/29" target="_blank">eiro.com.br/coroas-de-flores/coroa-de-flores-super-luxo-3/29</a></td>
+            </tr>
+            <tr class="">
+                <td>10</td>
+                <td class="kw-cell">coroa de flores no rio de janeiro</td>
+                <td class="center"><span class="badge bg-red">76</span></td>
+                <td class="center"><span class="text-muted">—</span></td>
+                <td class="right">110</td>
+                <td class="right">0</td>
+                <td class="right">9%</td>
+                <td class="right">R$ 1.86</td>
+                <td class="url-cell"><a href="https://coroasdefloresriodejaneiro.com.br/" target="_blank">https://coroasdefloresriodejaneiro.com.br/</a></td>
+            </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+
+</div>
+
+<div class="footer">
+    Semrush Organic Keywords Report &bull; 02/04/2026 11:43 &bull; 14 domains &bull; 132 keywords
+</div>
+
+</body>
+</html>

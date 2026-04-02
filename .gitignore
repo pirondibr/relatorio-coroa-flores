@@ -1,0 +1,8 @@
+config.json
+config1.json
+debug_login.py
+intercept_api.py
+captured_api_calls.json
+parse_seleto.py
+__pycache__/
+*.pyc
